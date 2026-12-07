@@ -6,7 +6,7 @@
   "type": "module",
   "main": "build/index.js",
   "engines": {
-    "node": ">=18.18.0 <19.0.0"
+    "node": ">=24.0.0 <25.0.0"
   },
   "license": "Apache-2.0",
   "scripts": {
@@ -21,13 +21,13 @@
     "watch:server": "nodemon build/index.js",
     "start": "node build/index.js",
     "start:dev": "npm-run-all clean build --parallel watch:build watch:server --print-label",
-    "testcmd": "MATTERS_ENV=test node --experimental-vm-modules --no-experimental-fetch node_modules/.bin/jest",
+    "testcmd": "MATTERS_ENV=test node --experimental-vm-modules node_modules/.bin/jest",
     "test:connectors": "npm run testcmd -- build/connectors/ --forceExit --coverageDirectory coverage/connectors",
     "test:handlers": "npm run testcmd -- build/handlers/ --forceExit --coverageDirectory coverage/handlers",
     "test:utils": "npm run testcmd -- build/common/utils/ --coverageDirectory coverage/utils",
     "test:routes": "npm run testcmd -- build/routes/ --forceExit --coverageDirectory coverage/routes",
     "test:queries": "npm run testcmd -- build/queries/ --forceExit --coverageDirectory coverage/queries",
-    "test:types:1": "npm run testcmd -- build/types/__test__/1/ --forceExit --coverageDirectory coverage/types-1",
+    "test:types:1": "npm run testcmd -- build/types/__test__/1/ build/types/directives/ --forceExit --coverageDirectory coverage/types-1",
     "test:types:2": "npm run testcmd -- build/types/__test__/2/ --forceExit --coverageDirectory coverage/types-2",
     "test": "run-s build test:* test:types:* && codecov",
     "lint": "eslint . --ext .ts --quiet",
@@ -86,7 +86,6 @@
     "dotenv": "^16.0.3",
     "express": "^4.22.0",
     "fastest-levenshtein": "^1.0.16",
-    "form-data": "^4.0.6",
     "get-stream": "^6.0.1",
     "graphql": "^16.8.1",
     "graphql-constraint-directive": "^5.1.1",
@@ -109,7 +108,6 @@
     "mime-types": "^2.1.35",
     "multiformats": "^10.0.3",
     "nanoid": "^3.3.18",
-    "node-fetch": "^3.3.2",
     "number-precision": "^1.6.0",
     "oauth-1.0a": "^2.2.6",
     "oauth2-server": "^3.1.1",
@@ -148,6 +146,7 @@
     "@types/lodash": "^4.14.194",
     "@types/mime-types": "^2.1.1",
     "@types/nanoid": "^2.1.0",
+    "@types/node": "^24.19.4",
     "@types/oauth2-server": "^3.0.13",
     "@types/passport": "^1.0.12",
     "@types/passport-oauth2": "^1.4.12",
