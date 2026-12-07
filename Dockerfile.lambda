@@ -1,11 +1,10 @@
-FROM public.ecr.aws/lambda/nodejs:18 AS builder
+FROM public.ecr.aws/lambda/nodejs:24 AS builder
 WORKDIR /usr/app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-FROM public.ecr.aws/lambda/nodejs:18
-RUN yum update -y && \
-    yum install postgresql-libs -y
+FROM public.ecr.aws/lambda/nodejs:24
+RUN microdnf update -y && microdnf clean all
 WORKDIR ${LAMBDA_TASK_ROOT}
 COPY --from=builder /usr/app/node_modules/ ./node_modules/
 COPY knexfile.js package.json .
