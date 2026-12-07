@@ -15,7 +15,6 @@ concurrency:
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
 
 jobs:
   # Prepare artifacts
@@ -115,28 +114,3 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
-
-  # Notify Slack
-  notify-develop:
-    needs: [build, migrate-db-develop, deploy-eb-develop, deploy-lambda-develop]
-    if: always() && github.event.pull_request.merged == true && github.base_ref == 'develop'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Slack Notification
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          author_name: matters-server
-          fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
-
-  notify-production:
-    needs: [build, migrate-db-production, deploy-eb-production, deploy-lambda-production]
-    if: always() && github.event.pull_request.merged == true && (github.base_ref == 'master' || github.base_ref == 'main')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Slack Notification
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          author_name: matters-server
-          fields: repo,message,commit,author,action,eventName,ref,workflow,job,took

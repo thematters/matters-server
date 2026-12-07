@@ -1,7 +1,8 @@
 import type { Connections } from '#definitions/index.js'
 
 import { createReadStream } from 'fs'
-import { FileUpload, Upload } from 'graphql-upload'
+import type { FileUpload } from 'graphql-upload/processRequest.mjs'
+import Upload from 'graphql-upload/Upload.mjs'
 import { jest } from '@jest/globals'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -50,8 +51,7 @@ const createUpload = (mimetype: string) => {
     encoding: 'some-encoding',
   }
   const upload = new Upload() as any
-  upload.promise = new Promise((r) => r(fileUpload))
-  upload.file = fileUpload
+  upload.resolve(fileUpload)
   return upload
 }
 
