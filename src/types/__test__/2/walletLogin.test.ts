@@ -200,4 +200,37 @@ describe('walletLogin', () => {
     })
     expect(errors?.[0].extensions.code).toBe('BAD_USER_INPUT')
   })
+
+  test('wallet login with a signature of another message will throw errors', async () => {
+    const account = privateKeyToAccount(generatePrivateKey())
+    const server = await testClient({ connections })
+    const {
+      data: {
+        generateSigningMessage: { nonce },
+      },
+    } = await server.executeOperation({
+      query: GENERATE_SIGNING_MESSAGE,
+      variables: {
+        input: {
+          address: account.address,
+          purpose: SIGNING_MESSAGE_PURPOSE.login,
+        },
+      },
+    })
+    const signedMessage = 'Welcome to another site'
+    const signature = await account.signMessage({ message: signedMessage })
+    const { errors } = await server.executeOperation({
+      query: WALLET_LOGIN,
+      variables: {
+        input: {
+          ethAddress: account.address,
+          signedMessage,
+          signature,
+          nonce,
+        },
+      },
+    })
+    expect(errors?.[0].extensions.code).toBe('BAD_USER_INPUT')
+    expect(errors?.[0].message).toBe('Invalid signed message')
+  })
 })

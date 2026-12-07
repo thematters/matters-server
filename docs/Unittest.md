@@ -272,7 +272,7 @@ The test database is seeded with predefined data in `db/seeds/` directory:
    ## Commend to Test A Single Test File
 
    ```bash
-   npm run build && MATTERS_ENV=test node --experimental-vm-modules --no-experimental-fetch node_modules/.bin/jest build/types/__test__/2/channel/articles.test.js
+   npm run build && MATTERS_ENV=test node --experimental-vm-modules node_modules/.bin/jest build/types/__test__/2/channel/articles.test.js
    ```
 
 ## Tips

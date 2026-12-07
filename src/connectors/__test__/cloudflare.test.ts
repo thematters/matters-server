@@ -11,7 +11,7 @@ const mockFetchResponse = (
   body: unknown,
   { ok = true, status = 200 }: { ok?: boolean; status?: number } = {}
 ) => {
-  const fetchMock = jest.fn(async () => ({
+  const fetchMock = jest.fn(async (_url: string, _init: RequestInit) => ({
     ok,
     status,
     json: async () => body,
@@ -83,6 +83,20 @@ test('baseUploadFile returns key on success', async () => {
   expect(await cfsvc.baseUploadFile('moment', upload, 'uuid')).toBe(
     'moment/uuid.jpeg'
   )
+})
+
+test('baseUploadFile sends the file as multipart form data', async () => {
+  const fetchMock = mockFetchResponse({ success: true, result: {} })
+  await cfsvc.baseUploadFile('moment', upload, 'uuid')
+
+  // serialize with the native implementation to check what goes on the wire
+  const res = new Response(fetchMock.mock.calls[0][1].body)
+  expect(res.headers.get('content-type')).toMatch(/^multipart\/form-data/)
+  const body = await res.text()
+  expect(body).toContain('name="file"; filename="test.jpg"')
+  expect(body).toContain('Content-Type: image/jpeg')
+  expect(body).toContain('fake-image-bytes')
+  expect(body).toContain('non-prod/moment/uuid.jpeg')
 })
 
 test('baseUploadFile throws on success:false', async () => {

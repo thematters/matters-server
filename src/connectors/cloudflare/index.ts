@@ -7,9 +7,10 @@ import {
 import { getLogger } from '#common/logger.js'
 import { GQLAssetType } from '#definitions/index.js'
 import * as Sentry from '@sentry/node'
-import FormData from 'form-data'
+import getStream from 'get-stream'
 import mime from 'mime-types'
 import path from 'path'
+import { Readable } from 'stream'
 import { v4 } from 'uuid'
 
 const logger = getLogger('service-cloudflare')
@@ -72,8 +73,6 @@ export class CloudflareService {
   ) => {
     const { createReadStream, mimetype, filename } = upload
     const stream = createReadStream()
-    // const buffer = await getStream.buffer(stream)
-
     const extension = mime.extension(mimetype)
 
     if (!extension) {
@@ -83,7 +82,8 @@ export class CloudflareService {
     const key = this.genKey(folder, uuid, extension)
 
     const formData = new FormData()
-    formData.append('file', stream, filename)
+    const buffer = await getStream.buffer(stream as Readable)
+    formData.append('file', new Blob([buffer], { type: mimetype }), filename)
     formData.append('id', envPrefix + '/' + key)
 
     const res = await fetch(CLOUDFLARE_IMAGES_URL, {
