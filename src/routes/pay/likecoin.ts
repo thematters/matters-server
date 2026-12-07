@@ -49,89 +49,24 @@ const invalidateCache = async ({
 
 likecoinRouter.use(bodyParser.json() as RequestHandler)
 
-likecoinRouter.get('/', async (req, res) => {
-  const successRedirect = `https://${environment.siteDomain}/pay/likecoin/success`
-  const failureRedirect = `https://${environment.siteDomain}/pay/likecoin/failure`
+/**
+ * Redirect users back to the site after Like Pay.
+ *
+ * This endpoint is unauthenticated and its query is user-controlled, so it must
+ * never update transactions. Settlement is done by the webhook (POST) below.
+ */
+likecoinRouter.get('/', (req, res) => {
+  const { tx_hash, state, success } = req.query
+  logger.info(
+    `likecoin GET callback: tx:${tx_hash}, state: ${state}, success: ${success}`
+  )
 
-  const paymentService = new PaymentService(connections)
+  const isSuccess = !!tx_hash && !!state && success === 'true'
+  const result = isSuccess ? 'success' : 'failure'
 
-  const userService = new UserService(connections)
-
-  try {
-    const { tx_hash, state, success } = req.query
-    logger.info(
-      `likecoin GET webhook request: tx:${tx_hash}, state: ${state}, success: ${success}`
-    )
-
-    if (!tx_hash) {
-      throw new Error('callback has no "tx_hash"')
-    }
-
-    if (!state) {
-      throw new Error('callback has no "state"')
-    }
-
-    if (!success) {
-      throw new Error('callback has no "success"')
-    }
-
-    // get pending transaction
-    const tx = (
-      await paymentService.findTransactions({
-        providerTxId: state as string,
-      })
-    )[0]
-
-    if (!tx) {
-      throw new Error('could not found tx id passing from like pay')
-    }
-
-    // check like chain tx state
-    const rate = Math.pow(10, 9)
-    const cosmosData = await userService.likecoin.getCosmosTxData({
-      hash: tx_hash as string,
-    })
-    const cosmosAmount = NP.divide(cosmosData.amount, rate)
-    const cosmosState =
-      success === 'true'
-        ? TRANSACTION_STATE.succeeded
-        : TRANSACTION_STATE.failed
-    const updateParams: Record<string, any> = {
-      id: tx.id,
-      provider_tx_id: tx_hash,
-      state: cosmosState,
-    }
-
-    // correct amount if it changed via LikePay
-    if (tx.amount !== cosmosAmount) {
-      updateParams.amount = cosmosAmount
-    }
-
-    // update transaction
-    const updatedTx = await paymentService.baseUpdate(tx.id, updateParams)
-
-    if (cosmosState === TRANSACTION_STATE.failed) {
-      invalidateCache({
-        id: updatedTx.targetId,
-        typeId: updatedTx.targetType,
-        userService,
-      })
-      throw new Error('like pay failure')
-    }
-
-    // manually invalidate cache
-    invalidateCache({
-      id: updatedTx.targetId,
-      typeId: updatedTx.targetType,
-      userService,
-    })
-  } catch (error) {
-    logger.error(req.query)
-    logger.error(error)
-    return res.redirect(failureRedirect)
-  }
-
-  return res.redirect(successRedirect)
+  return res.redirect(
+    `https://${environment.siteDomain}/pay/likecoin/${result}`
+  )
 })
 
 /**
@@ -141,7 +76,10 @@ likecoinRouter.use(async (req, res, next) => {
   const b64auth = (req.headers.authorization || '').split(' ')[1] || ''
   const secret = Buffer.from(b64auth, 'base64').toString()
 
-  if (secret === environment.likecoinPayWebhookSecret) {
+  // deny all calls if the secret is not configured
+  const webhookSecret = environment.likecoinPayWebhookSecret
+
+  if (webhookSecret && secret === webhookSecret) {
     next()
   } else {
     // deny webhook call
@@ -179,6 +117,7 @@ likecoinRouter.post('/', async (req, res, next) => {
     let trans = (
       await paymentService.findTransactions({
         providerTxId: tx.txHash,
+        currency: PAYMENT_CURRENCY.LIKE,
       })
     )[0]
 
@@ -186,6 +125,7 @@ likecoinRouter.post('/', async (req, res, next) => {
       trans = (
         await paymentService.findTransactions({
           providerTxId: txState,
+          currency: PAYMENT_CURRENCY.LIKE,
         })
       )[0]
     }

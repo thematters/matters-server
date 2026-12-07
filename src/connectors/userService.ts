@@ -2212,6 +2212,12 @@ export class UserService extends BaseService<User> {
       throw new UserInputError('Invalid nonce')
     }
 
+    // only accept the message we issued, otherwise any signature of this
+    // address (e.g. made for another site) could be replayed
+    if (signedMessage !== lastSigning.signedMessage) {
+      throw new UserInputError('Invalid signed message')
+    }
+
     const isValidSignature = async () => {
       // verify signature for EOA account
       const verifiedAddress = await recoverMessageAddress({
