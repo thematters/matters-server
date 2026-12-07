@@ -106,11 +106,15 @@ jobs:
       - name: Docker Configuration
         if: inputs.environment == 'develop' || inputs.environment == 'production'
         run: |
-          cat docker/Dockerrun.aws.json.example | sed "s/{{IMAGE_TAG}}/${{ inputs.environment == 'develop' && 'develop' || 'prod' }}/" > Dockerrun.aws.json
+          sed "s/{{IMAGE_TAG}}/$IMAGE_TAG/" docker/Dockerrun.aws.json.example > Dockerrun.aws.json
+        env:
+          IMAGE_TAG: ${{ inputs.environment == 'develop' && 'develop' || 'prod' }}-${{ github.sha }}
 
+      # Exclude the root Dockerfile, otherwise EB rebuilds the image on each instance
+      # instead of pulling the one referenced in Dockerrun.aws.json
       - name: Generate deployment package
         if: inputs.environment == 'develop' || inputs.environment == 'production'
-        run: zip -r deploy.zip . -x node_modules/\* .git/\*
+        run: zip -r deploy.zip . -x node_modules/\* .git/\* Dockerfile
 
       # Build and push Docker image
       - name: Setup AWS
@@ -129,8 +133,12 @@ jobs:
       - name: Build, tag, and push image to Amazon ECR for Server
         if: (inputs.environment == 'develop' || inputs.environment == 'production') && inputs.skip_docker != true
         run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -f Dockerfile .
+          docker build \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG-${{ github.sha }} \
+            -f Dockerfile .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG-${{ github.sha }}
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: matters-server
