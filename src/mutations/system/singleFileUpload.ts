@@ -3,6 +3,7 @@ import type {
   GQLMutationResolvers,
   GlobalId,
 } from '#definitions/index.js'
+import type { FileUpload } from 'graphql-upload/processRequest.mjs'
 
 import {
   ACCEPTED_UPLOAD_AUDIO_TYPES,
@@ -24,7 +25,6 @@ import {
   validateExternalUrl,
 } from '#common/utils/index.js'
 import axios from 'axios'
-import { FileUpload } from 'graphql-upload'
 import { v4 } from 'uuid'
 
 const logger = getLogger('mutation-upload')
@@ -62,10 +62,6 @@ const resolver: GQLMutationResolvers['singleFileUpload'] = async (
 
   if ((!fileUpload && !url) || (fileUpload && url)) {
     throw new UserInputError('One of file and url needs to be specified.')
-  }
-
-  if (fileUpload && !fileUpload.file) {
-    throw new UserInputError('file object is incorrect.')
   }
 
   if (url && !isImageType) {
@@ -130,8 +126,7 @@ const resolver: GQLMutationResolvers['singleFileUpload'] = async (
       throw new UnableToUploadFromUrl('Unable to upload from url')
     }
   } else {
-    const file = fileUpload.file as FileUpload
-    upload = await file
+    upload = (await fileUpload) as FileUpload
   }
 
   // check MIME types
