@@ -55,6 +55,11 @@ const resolver: GQLMutationResolvers['claimLogbooks'] = async (
     )
   }
 
+  // only accept the message we issued to prevent signature replay
+  if (signedMessage !== lastSigning.signedMessage) {
+    throw new UserInputError('Invalid signed message')
+  }
+
   const verifiedAddress = (
     await recoverMessageAddress({
       message: signedMessage as Hex,
