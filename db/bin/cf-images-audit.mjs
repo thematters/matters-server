@@ -60,6 +60,12 @@ const refQuery = (expr, from, where = 'TRUE') => `
 
 // Content columns whose rows can be attributed to an author
 const ATTRIBUTABLE = {
+  // Every asset row contains its own key: only rows of other authors count
+  'asset.path': refQuery(
+    'path',
+    'asset',
+    '(author_id IS NULL OR NOT (author_id = ANY($2::bigint[])))'
+  ),
   'article_content.content': refQuery(
     'ac.content',
     'article_content ac',
