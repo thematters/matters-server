@@ -60,3 +60,86 @@ describe('auth directive — anonymous access to admin-gated fields', () => {
     expect(res.data?.publicField).toBe('public')
   })
 })
+
+describe('auth directive — private fields in mutation payloads', () => {
+  const modes: string[] = [
+    AUTH_MODE.visitor,
+    AUTH_MODE.oauth,
+    AUTH_MODE.user,
+    AUTH_MODE.admin,
+  ]
+  const users = {
+    '1': { id: '1', email: 'viewer@matters.town' },
+    '2': { id: '2', email: 'other@matters.town' },
+  }
+  const schema = transformer(
+    makeExecutableSchema({
+      typeDefs: [
+        typeDef,
+        `type Info { email: String @auth(mode: "${AUTH_MODE.oauth}") }
+         type User { id: ID info: Info }
+         type Query { user(id: ID!): User }
+         type Mutation {
+           follow(id: ID!): User @auth(mode: "${AUTH_MODE.oauth}", group: "level1")
+         }`,
+      ],
+      resolvers: {
+        Query: { user: (_, { id }: { id: '1' | '2' }) => users[id] },
+        Mutation: { follow: (_, { id }: { id: '1' | '2' }) => users[id] },
+        User: { info: (root) => root },
+      },
+    })
+  )
+  const follow = (authMode: string, source: string, scope: string[] = []) =>
+    graphql({
+      schema,
+      source,
+      contextValue: {
+        viewer: {
+          id: '1',
+          authMode,
+          scope,
+          hasAuthMode: (mode: string) =>
+            modes.indexOf(authMode) >= modes.indexOf(mode),
+        },
+      },
+    })
+
+  test.each([
+    'mutation { follow(id: "2") { id info { email } } }',
+    'mutation { x: follow(id: "2") { id info { email } } }',
+  ])("user cannot read others' private fields: %s", async (source) => {
+    const res = await follow(AUTH_MODE.user, source)
+    expect(JSON.stringify(res.data)).toContain('"id":"2"')
+    expect(JSON.stringify(res.data)).not.toContain(users['2'].email)
+    expect(res.errors?.[0]?.message).toMatch(/isn't authorized/)
+  })
+
+  test("oauth cannot read others' private fields", async () => {
+    const res = await follow(
+      AUTH_MODE.oauth,
+      'mutation { follow(id: "2") { info { email } } }',
+      ['mutation']
+    )
+    expect(JSON.stringify(res.data)).not.toContain(users['2'].email)
+    expect(res.errors?.[0]?.message).toMatch(/isn't authorized/)
+  })
+
+  test('user can read own private fields', async () => {
+    const res = await follow(
+      AUTH_MODE.user,
+      'mutation { follow(id: "1") { info { email } } }'
+    )
+    expect(res.errors).toBeUndefined()
+    expect(JSON.stringify(res.data)).toContain(users['1'].email)
+  })
+
+  test("admin can read others' private fields", async () => {
+    const res = await follow(
+      AUTH_MODE.admin,
+      'mutation { follow(id: "2") { info { email } } }'
+    )
+    expect(res.errors).toBeUndefined()
+    expect(JSON.stringify(res.data)).toContain(users['2'].email)
+  })
+})
