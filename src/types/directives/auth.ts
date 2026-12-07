@@ -85,6 +85,14 @@ export const authDirective = (directiveName = 'auth') => ({
               throw new ForbiddenError(errorMessage)
             }
 
+            // Fields nested in a mutation payload are reads: like queries, only
+            // the owner or an admin can access them. `path.prev` is only
+            // undefined for root fields, and is not affected by aliases.
+            const isNested = path.prev !== undefined
+            if (isNested && !isSelf && viewer.authMode !== AUTH_MODE.admin) {
+              throw new ForbiddenError(errorMessage)
+            }
+
             switch (viewer.authMode) {
               case AUTH_MODE.oauth: {
                 const requireMutationScope = [
