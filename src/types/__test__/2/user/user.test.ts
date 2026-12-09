@@ -1318,6 +1318,58 @@ describe('update user email', () => {
   })
 })
 
+describe('admin update user email', () => {
+  const UPDATE_USER_EMAIL = /* GraphQL */ `
+    mutation ($input: UpdateUserEmailInput!) {
+      updateUserEmail(input: $input) {
+        id
+        info {
+          email
+          emailVerified
+        }
+      }
+    }
+  `
+  test('only admin can update user email', async () => {
+    const user = await userService.create({
+      email: 'ossupdateemail0@matters.town',
+    })
+    const id = toGlobalId({ type: NODE_TYPES.User, id: user.id })
+    const server = await testClient({ isAuth: true, connections })
+    const { errors } = await server.executeOperation({
+      query: UPDATE_USER_EMAIL,
+      variables: { input: { id, email: 'ossupdateemail1@matters.town' } },
+    })
+    expect(errors?.[0].extensions.code).toBe('FORBIDDEN')
+  })
+  test('admin updates user email', async () => {
+    const user = await userService.create({
+      email: 'ossupdateemail2@matters.town',
+      emailVerified: true,
+    })
+    const id = toGlobalId({ type: NODE_TYPES.User, id: user.id })
+    const server = await testClient({
+      isAuth: true,
+      isAdmin: true,
+      connections,
+    })
+
+    const { data, errors } = await server.executeOperation({
+      query: UPDATE_USER_EMAIL,
+      variables: { input: { id, email: ' OSSUpdateEmail3@matters.town ' } },
+    })
+    expect(errors).toBeUndefined()
+    expect(data.updateUserEmail.info.email).toBe('ossupdateemail3@matters.town')
+    expect(data.updateUserEmail.info.emailVerified).toBe(false)
+
+    const { errors: invalidErrors } = await server.executeOperation({
+      query: UPDATE_USER_EMAIL,
+      variables: { input: { id, email: 'not-an-email' } },
+    })
+    expect(invalidErrors?.[0].extensions.code).toBe('USER_EMAIL_INVALID')
+  })
+})
+
 describe('query user writings', () => {
   const QUERY_VIEWER_WRITINGS = /* GraphQL */ `
     query ($input: WritingInput!) {
