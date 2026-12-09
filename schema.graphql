@@ -309,6 +309,11 @@ type Mutation {
   """Update state of a user, used in OSS."""
   updateUserRole(input: UpdateUserRoleInput!): User!
 
+  """
+  Update login email of a user, used in OSS. The email is set unverified and the password is cleared.
+  """
+  updateUserEmail(input: UpdateUserEmailInput!): User!
+
   """Update referralCode of a user, used in OSS."""
   updateUserExtra(input: UpdateUserExtraInput!): User!
   toggleUsersBadge(input: ToggleUsersBadgeInput!): [User]!
@@ -4264,6 +4269,11 @@ type UpsertSpamRingCandidatesResult {
 input UpdateUserRoleInput {
   id: ID!
   role: UserRole!
+}
+
+input UpdateUserEmailInput {
+  id: ID!
+  email: String!
 }
 
 input UpdateUserExtraInput {

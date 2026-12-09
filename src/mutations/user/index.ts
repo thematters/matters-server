@@ -35,6 +35,7 @@ import toggleUsersBadge from './toggleUsersBadge.js'
 import unbindLikerId from './unbindLikerId.js'
 import unfreezeSpamRing from './unfreezeSpamRing.js'
 import updateNotificationSetting from './updateNotificationSetting.js'
+import updateUserEmail from './updateUserEmail.js'
 import updateUserExtra from './updateUserExtra.js'
 import updateUserInfo from './updateUserInfo.js'
 import updateUserRole from './updateUserRole.js'
@@ -79,6 +80,7 @@ export default {
     dismissSpamRing,
     upsertSpamRingCandidates,
     updateUserState,
+    updateUserEmail,
     updateUserRole,
     updateUserExtra,
     setEmail,

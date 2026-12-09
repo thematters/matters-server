@@ -801,7 +801,7 @@ describe('test setPassword', () => {
   })
   test('setPassword succeed', async () => {
     const updated = await userService.setPassword(user, goodPassword)
-    expect(updated.passwordHash).toBeDefined()
+    expect(updated?.passwordHash).toBeDefined()
   })
 })
 
@@ -904,6 +904,40 @@ describe('test update email', () => {
         'testchangeemail4@matters.town'
       )
     ).rejects.toThrow()
+  })
+})
+
+describe('admin update email', () => {
+  test('admin can change email without daily limit', async () => {
+    const user = await userService.create({})
+    await userService.setEmail(user.id, 'adminchangeemail0@matters.town')
+    for (let i = 1; i <= 5; i++) {
+      await new UserService(connections).adminSetEmail({
+        userId: user.id,
+        email: `adminchangeemail${i}@matters.town`,
+        actorId: '1',
+      })
+    }
+    const updated = await new UserService(connections).findByEmail(
+      'adminchangeemail5@matters.town'
+    )
+    expect(updated?.id).toBe(user.id)
+    expect(updated?.emailVerified).toBe(false)
+    expect(updated?.passwordHash).toBeNull()
+    expect(await userService.changeEmailTimes(user.id)).toBe(0)
+  })
+  test('admin cannot set email used by another user', async () => {
+    await userService.create({
+      email: 'adminchangeemailtaken@matters.town',
+    })
+    const user = await userService.create({})
+    await expect(
+      new UserService(connections).adminSetEmail({
+        userId: user.id,
+        email: 'adminchangeemailtaken@matters.town',
+        actorId: '1',
+      })
+    ).rejects.toThrow('email already exists')
   })
 })
 

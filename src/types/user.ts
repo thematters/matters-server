@@ -128,6 +128,9 @@ export default /* GraphQL */ `
     "Update state of a user, used in OSS."
     updateUserRole(input: UpdateUserRoleInput!): User! @auth(mode: "${AUTH_MODE.admin}") @purgeCache(type: "${NODE_TYPES.User}")
 
+    "Update login email of a user, used in OSS. The email is set unverified and the password is cleared."
+    updateUserEmail(input: UpdateUserEmailInput!): User! @auth(mode: "${AUTH_MODE.admin}") @purgeCache(type: "${NODE_TYPES.User}")
+
     "Update referralCode of a user, used in OSS."
     updateUserExtra(input: UpdateUserExtraInput!): User! @auth(mode: "${AUTH_MODE.admin}") @purgeCache(type: "${NODE_TYPES.User}")
 
@@ -919,6 +922,11 @@ export default /* GraphQL */ `
   input UpdateUserRoleInput {
     id: ID!
     role: UserRole!
+  }
+
+  input UpdateUserEmailInput {
+    id: ID!
+    email: String!
   }
 
   input UpdateUserExtraInput {
