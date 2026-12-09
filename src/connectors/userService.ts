@@ -453,7 +453,54 @@ export class UserService extends BaseService<User> {
     }
   }
 
-  private _setEmail = async (user: User, email: string): Promise<User> => {
+  /**
+   * Change a user's email on behalf of an admin, used in OSS.
+   * Same rules as `setEmail`, but without the daily change limit.
+   */
+  public adminSetEmail = async ({
+    userId,
+    email,
+    actorId,
+  }: {
+    userId: string
+    email: string
+    actorId: string
+  }): Promise<User> => {
+    const user = await this.models.userIdLoader.load(userId)
+    try {
+      const res = await this._setEmail(user, email, { skipRateLimit: true })
+      auditLog({
+        actorId,
+        action: AUDIT_LOG_ACTION.updateEmail,
+        entity: 'user',
+        entityId: userId,
+        oldValue: user.email,
+        newValue: email,
+        status: 'succeeded',
+        remark: 'admin',
+      })
+      return res
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      auditLog({
+        actorId,
+        action: AUDIT_LOG_ACTION.updateEmail,
+        entity: 'user',
+        entityId: userId,
+        oldValue: user.email,
+        newValue: email,
+        status: 'failed',
+        remark: `admin: ${err.message}`,
+      })
+      throw err
+    }
+  }
+
+  private _setEmail = async (
+    user: User,
+    email: string,
+    { skipRateLimit = false }: { skipRateLimit?: boolean } = {}
+  ): Promise<User> => {
     const emailUser = await this.findByEmail(email)
     if (emailUser && emailUser.id !== user.id) {
       if (emailUser.state === USER_STATE.archived) {
@@ -465,12 +512,14 @@ export class UserService extends BaseService<User> {
     } else {
       const notificationService = new NotificationService(this.connections)
       if (user.email) {
-        const counter = new RatelimitCounter(this.objectCacheRedis)
-        const count = await counter.increment(
-          `${CHANGE_EMAIL_COUNTER_KEY_PREFIX}:${user.id}`
-        )
-        if (count > CHANGE_EMAIL_TIMES_LIMIT_PER_DAY) {
-          throw new ActionFailedError('email change too frequent')
+        if (!skipRateLimit) {
+          const counter = new RatelimitCounter(this.objectCacheRedis)
+          const count = await counter.increment(
+            `${CHANGE_EMAIL_COUNTER_KEY_PREFIX}:${user.id}`
+          )
+          if (count > CHANGE_EMAIL_TIMES_LIMIT_PER_DAY) {
+            throw new ActionFailedError('email change too frequent')
+          }
         }
         if (user.emailVerified) {
           notificationService.mail.sendEmailChange({

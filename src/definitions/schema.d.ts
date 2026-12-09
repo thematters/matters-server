@@ -2757,6 +2757,8 @@ export type GQLMutation = {
   updateMomentFeedApplicationState: GQLUser
   /** Update user notification settings. */
   updateNotificationSetting: GQLUser
+  /** Update login email of a user, used in OSS. The email is set unverified and the password is cleared. */
+  updateUserEmail: GQLUser
   /** Update referralCode of a user, used in OSS. */
   updateUserExtra: GQLUser
   /** Update user information. */
@@ -3285,6 +3287,10 @@ export type GQLMutationUpdateMomentFeedApplicationStateArgs = {
 
 export type GQLMutationUpdateNotificationSettingArgs = {
   input: GQLUpdateNotificationSettingInput
+}
+
+export type GQLMutationUpdateUserEmailArgs = {
+  input: GQLUpdateUserEmailInput
 }
 
 export type GQLMutationUpdateUserExtraArgs = {
@@ -5301,6 +5307,11 @@ export type GQLUpdateNotificationSettingInput = {
   type: GQLNotificationSettingType
 }
 
+export type GQLUpdateUserEmailInput = {
+  email: Scalars['String']['input']
+  id: Scalars['ID']['input']
+}
+
 export type GQLUpdateUserExtraInput = {
   id: Scalars['ID']['input']
   referralCode?: InputMaybe<Scalars['String']['input']>
@@ -7043,6 +7054,7 @@ export type GQLResolversTypes = ResolversObject<{
   UpdateModerationCaseInput: GQLUpdateModerationCaseInput
   UpdateMomentFeedApplicationStateInput: GQLUpdateMomentFeedApplicationStateInput
   UpdateNotificationSettingInput: GQLUpdateNotificationSettingInput
+  UpdateUserEmailInput: GQLUpdateUserEmailInput
   UpdateUserExtraInput: GQLUpdateUserExtraInput
   UpdateUserInfoInput: GQLUpdateUserInfoInput
   UpdateUserRoleInput: GQLUpdateUserRoleInput
@@ -7772,6 +7784,7 @@ export type GQLResolversParentTypes = ResolversObject<{
   UpdateModerationCaseInput: GQLUpdateModerationCaseInput
   UpdateMomentFeedApplicationStateInput: GQLUpdateMomentFeedApplicationStateInput
   UpdateNotificationSettingInput: GQLUpdateNotificationSettingInput
+  UpdateUserEmailInput: GQLUpdateUserEmailInput
   UpdateUserExtraInput: GQLUpdateUserExtraInput
   UpdateUserInfoInput: GQLUpdateUserInfoInput
   UpdateUserRoleInput: GQLUpdateUserRoleInput
@@ -11471,6 +11484,12 @@ export type GQLMutationResolvers<
     ParentType,
     ContextType,
     RequireFields<GQLMutationUpdateNotificationSettingArgs, 'input'>
+  >
+  updateUserEmail?: Resolver<
+    GQLResolversTypes['User'],
+    ParentType,
+    ContextType,
+    RequireFields<GQLMutationUpdateUserEmailArgs, 'input'>
   >
   updateUserExtra?: Resolver<
     GQLResolversTypes['User'],
