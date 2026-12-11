@@ -440,6 +440,124 @@ describe('OAuth viewer query and mutation', () => {
     expect(errors && errors.length).toBe(1)
     expect(errors && errors[0].message).toBeTruthy()
   })
+
+  test('query field alias cannot bypass narrow OAuth scope', async () => {
+    const { server } = await prepare({
+      email: defaultTestUser.email,
+      mode: AUTH_MODE.oauth,
+      scope: [`${SCOPE_PREFIX.query}:likerId`],
+    })
+
+    // Aliasing a privileged field as the granted scope name must fail.
+    const { data, errors } = await server.executeOperation({
+      query: /* GraphQL */ `
+        query {
+          viewer {
+            likerId: info {
+              email
+            }
+          }
+        }
+      `,
+    })
+    expect(errors && errors.length).toBeGreaterThan(0)
+    expect(_.get(data, 'viewer.likerId.email')).toBeFalsy()
+  })
+
+  test('mutation field alias cannot invoke a different mutation', async () => {
+    const { server } = await prepare({
+      email: defaultTestUser.email,
+      mode: AUTH_MODE.oauth,
+      scope: [`${SCOPE_PREFIX.mutation}:level2:putComment`],
+    })
+
+    // Aliasing clearSearchHistory (level3) as putComment must not succeed.
+    const { data, errors } = await server.executeOperation({
+      query: /* GraphQL */ `
+        mutation {
+          putComment: clearSearchHistory
+        }
+      `,
+    })
+    expect(errors && errors.length).toBeGreaterThan(0)
+    expect(data?.putComment).toBeFalsy()
+  })
+
+  test('credential-changing mutations are blocked for OAuth tokens', async () => {
+    const { server } = await prepare({
+      email: defaultTestUser.email,
+      mode: AUTH_MODE.oauth,
+      scope: [
+        `${SCOPE_PREFIX.mutation}:level1`,
+        `${SCOPE_PREFIX.mutation}:level2`,
+        `${SCOPE_PREFIX.mutation}:level3`,
+      ],
+    })
+
+    const SET_PASSWORD = /* GraphQL */ `
+      mutation ($input: SetPasswordInput!) {
+        setPassword(input: $input) {
+          id
+        }
+      }
+    `
+    const SET_EMAIL = /* GraphQL */ `
+      mutation ($input: SetEmailInput!) {
+        setEmail(input: $input) {
+          id
+        }
+      }
+    `
+    const REMOVE_WALLET = /* GraphQL */ `
+      mutation {
+        removeWalletLogin {
+          id
+        }
+      }
+    `
+
+    const passwordResult = await server.executeOperation({
+      query: SET_PASSWORD,
+      variables: { input: { password: 'Abcd1234' } },
+    })
+    expect(passwordResult.errors?.[0]?.message).toBeTruthy()
+    expect(passwordResult.data?.setPassword).toBeFalsy()
+
+    const emailResult = await server.executeOperation({
+      query: SET_EMAIL,
+      variables: {
+        input: { email: `oauth-blocked-${Date.now()}@example.com` },
+      },
+    })
+    expect(emailResult.errors?.[0]?.message).toBeTruthy()
+    expect(emailResult.data?.setEmail).toBeFalsy()
+
+    const walletResult = await server.executeOperation({
+      query: REMOVE_WALLET,
+    })
+    expect(walletResult.errors?.[0]?.message).toBeTruthy()
+    expect(walletResult.data?.removeWalletLogin).toBeFalsy()
+  })
+
+  test('OAuth cannot set payment password via updateUserInfo', async () => {
+    const { server } = await prepare({
+      email: defaultTestUser.email,
+      mode: AUTH_MODE.oauth,
+      scope: mutationScopes,
+    })
+    const { errors, data } = await server.executeOperation({
+      query: /* GraphQL */ `
+        mutation ($input: UpdateUserInfoInput!) {
+          updateUserInfo(input: $input) {
+            id
+          }
+        }
+      `,
+      variables: { input: { paymentPassword: '123456' } },
+    })
+    expect(errors && errors.length).toBeGreaterThan(0)
+    expect(data?.updateUserInfo).toBeFalsy()
+  })
 })
 
 /**
