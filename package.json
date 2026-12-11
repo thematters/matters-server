@@ -58,7 +58,7 @@
     "@google-analytics/data": "^5.1.0",
     "@google-cloud/translate": "^8.5.1",
     "@graphql-tools/schema": "^10.0.0",
-    "@graphql-tools/utils": "^10.0.0",
+    "@graphql-tools/utils": "^12.0.2",
     "@keyv/redis": "^2.6.1",
     "@matters/apollo-response-cache": "^2.1.0",
     "@matters/ipns-site-generator": "^0.1.9",
