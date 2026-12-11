@@ -59,14 +59,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
 
       - name: Cache NPM dependencies
         uses: actions/cache@v4
         id: node_modules_cache
         with:
           path: node_modules
-          key: ${{ runner.os }}-v18-npm-v3-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-v24-npm-v3-${{ hashFiles('package-lock.json') }}
 
       - name: Install Dependencies
         if: steps.node_modules_cache.outputs.cache-hit != 'true'
@@ -82,7 +82,6 @@ jobs:
         if: inputs.skip_tests != true
         run: npm run test
         env:
-          NODE_OPTIONS: '--no-experimental-fetch'
           CODECOV_TOKEN: de5ab681-0837-4a24-b614-0a29225a7e4c
           MATTERS_ENV: test
           MATTERS_LOGGING_LEVEL: critical
@@ -107,11 +106,15 @@ jobs:
       - name: Docker Configuration
         if: inputs.environment == 'develop' || inputs.environment == 'production'
         run: |
-          cat docker/Dockerrun.aws.json.example | sed "s/{{IMAGE_TAG}}/${{ inputs.environment == 'develop' && 'develop' || 'prod' }}/" > Dockerrun.aws.json
+          sed "s/{{IMAGE_TAG}}/$IMAGE_TAG/" docker/Dockerrun.aws.json.example > Dockerrun.aws.json
+        env:
+          IMAGE_TAG: ${{ inputs.environment == 'develop' && 'develop' || 'prod' }}-${{ github.sha }}
 
+      # Exclude the root Dockerfile, otherwise EB rebuilds the image on each instance
+      # instead of pulling the one referenced in Dockerrun.aws.json
       - name: Generate deployment package
         if: inputs.environment == 'develop' || inputs.environment == 'production'
-        run: zip -r deploy.zip . -x node_modules/\* .git/\*
+        run: zip -r deploy.zip . -x node_modules/\* .git/\* Dockerfile
 
       # Build and push Docker image
       - name: Setup AWS
@@ -130,8 +133,12 @@ jobs:
       - name: Build, tag, and push image to Amazon ECR for Server
         if: (inputs.environment == 'develop' || inputs.environment == 'production') && inputs.skip_docker != true
         run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -f Dockerfile .
+          docker build \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG-${{ github.sha }} \
+            -f Dockerfile .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG-${{ github.sha }}
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: matters-server

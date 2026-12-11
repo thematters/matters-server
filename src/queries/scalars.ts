@@ -1,5 +1,5 @@
 import { DateTimeResolver } from 'graphql-scalars'
-import * as GraphQLUpload from 'graphql-upload'
+import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs'
 
 export default {
   DateTime: DateTimeResolver,

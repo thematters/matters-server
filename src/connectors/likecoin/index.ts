@@ -77,7 +77,6 @@ const ENDPOINTS = {
   like: '/like/likebutton',
   rate: '/misc/price',
   iscnPublish: '/iscn/new?claim=1',
-  cosmosTx: '/cosmos/lcd/cosmos/tx/v1beta1/txs',
 }
 
 /**
@@ -451,27 +450,6 @@ export class LikeCoin {
     }
 
     return data.iscnId
-  }
-
-  public getCosmosTxData = async ({ hash }: { hash: string }) => {
-    const endpoint = `${ENDPOINTS.cosmosTx}/${hash}`
-    const result = await this.request({
-      endpoint,
-      method: 'GET',
-    })
-    const data = _.get(result, 'data')
-
-    if (!data) {
-      throw result
-    }
-    const code = _.get(data, 'tx_response.code')
-    if (code) {
-      throw code
-    }
-    const msg = _.get(data, 'tx.body.messages')
-    const msgSend = _.find(msg, { '@type': '/cosmos.bank.v1beta1.MsgSend' })
-    const amount = _.get(msgSend, 'amount[0].amount')
-    return { amount }
   }
 
   private updateCivicLikerCache = async (data: UpdateCivicLikerCacheData) =>
