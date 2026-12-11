@@ -29,7 +29,7 @@ export default /* GraphQL */ `
     resetPassword(input: ResetPasswordInput!): Boolean
 
     "Set user email."
-    setEmail(input: SetEmailInput!): User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
+    setEmail(input: SetEmailInput!): User! @auth(mode: "${AUTH_MODE.user}") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Verify user email."
     verifyEmail(input: VerifyEmailInput!): AuthResult!
@@ -50,19 +50,19 @@ export default /* GraphQL */ `
     walletLogin(input: WalletLoginInput!): AuthResult!
 
     "Add a wallet login to current user."
-    addWalletLogin(input: WalletLoginInput!): User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
+    addWalletLogin(input: WalletLoginInput!): User! @auth(mode: "${AUTH_MODE.user}") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Remove a wallet login from current user."
-    removeWalletLogin: User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
+    removeWalletLogin: User! @auth(mode: "${AUTH_MODE.user}") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Login/Signup via social accounts."
     socialLogin(input: SocialLoginInput!): AuthResult!
 
     "Add a social login to current user."
-    addSocialLogin(input: SocialLoginInput!): User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
+    addSocialLogin(input: SocialLoginInput!): User! @auth(mode: "${AUTH_MODE.user}") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Remove a social login from current user."
-    removeSocialLogin(input: RemoveSocialLoginInput!): User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
+    removeSocialLogin(input: RemoveSocialLoginInput!): User! @auth(mode: "${AUTH_MODE.user}") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Logout user."
     userLogout: Boolean!
@@ -77,7 +77,7 @@ export default /* GraphQL */ `
     setUserName(input: SetUserNameInput!): User! @auth(mode: "oauth") @purgeCache(type: "${NODE_TYPES.User}")
 
     "Set user email login password."
-    setPassword(input: SetPasswordInput!): User! @auth(mode: "oauth")
+    setPassword(input: SetPasswordInput!): User! @auth(mode: "${AUTH_MODE.user}")
 
     "Update user notification settings."
     updateNotificationSetting(input: UpdateNotificationSettingInput!): User!
