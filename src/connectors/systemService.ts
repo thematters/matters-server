@@ -881,6 +881,10 @@ export class SystemService extends BaseService<BaseDBSchema> {
     noticeSent?: boolean
     metadata?: Record<string, unknown>
   }): Promise<ModerationCase> => {
+    const staffActorType =
+      source === 'community_watch' ? 'community_watcher' : 'admin'
+    const actorType = actorId ? staffActorType : 'system'
+
     const { moderationCase, created } = await this.findOrCreateModerationCase({
       source,
       targetType: 'user',
@@ -893,7 +897,7 @@ export class SystemService extends BaseService<BaseDBSchema> {
       await this.createModerationEvent({
         caseId: moderationCase.id,
         eventType: 'created',
-        actorType: actorId ? 'admin' : 'system',
+        actorType,
         actorId,
         toStatus: 'received',
         metadata: metadata ?? null,
@@ -913,7 +917,7 @@ export class SystemService extends BaseService<BaseDBSchema> {
     await this.createModerationEvent({
       caseId: moderationCase.id,
       eventType: 'actioned',
-      actorType: actorId ? 'admin' : 'system',
+      actorType,
       actorId,
       publicReason: reason,
       fromStatus: moderationCase.status,
