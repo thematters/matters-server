@@ -23,4 +23,6 @@ export const USER_FEATURE_FLAG_TYPE = {
   readSpamStatus: 'readSpamStatus',
   communityWatch: 'communityWatch',
   fediverseBeta: 'fediverseBeta',
+  // can freeze or ban regular accounts via `moderateUser`
+  accountModerator: 'accountModerator',
 } as const

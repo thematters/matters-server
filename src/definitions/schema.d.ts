@@ -2370,6 +2370,15 @@ export type GQLMigrationInput = {
 
 export type GQLMigrationType = 'medium'
 
+export type GQLModerateUserAction = 'ban' | 'freeze'
+
+export type GQLModerateUserInput = {
+  action: GQLModerateUserAction
+  /** Required when action is ban. */
+  banDays?: InputMaybe<Scalars['Int']['input']>
+  id: Scalars['ID']['input']
+}
+
 export type GQLModerationAutomationRole =
   | 'assisted'
   | 'automated'
@@ -2615,6 +2624,8 @@ export type GQLMutation = {
   mergeTags: GQLTag
   /** Migrate articles from other service provider. */
   migration?: Maybe<Scalars['Boolean']['output']>
+  /** Freeze or ban a regular account, requires the accountModerator feature flag. */
+  moderateUser: GQLUser
   /** Pay to another user or article */
   payTo: GQLPayToResult
   /** Payout to user */
@@ -2945,6 +2956,10 @@ export type GQLMutationMergeTagsArgs = {
 
 export type GQLMutationMigrationArgs = {
   input: GQLMigrationInput
+}
+
+export type GQLMutationModerateUserArgs = {
+  input: GQLModerateUserInput
 }
 
 export type GQLMutationPayToArgs = {
@@ -5583,6 +5598,7 @@ export type GQLUserFeatureFlag = {
 }
 
 export type GQLUserFeatureFlagType =
+  | 'accountModerator'
   | 'bypassSpamDetection'
   | 'communityWatch'
   | 'fediverseBeta'
@@ -5591,6 +5607,8 @@ export type GQLUserFeatureFlagType =
 
 export type GQLUserFeatures = {
   __typename?: 'UserFeatures'
+  /** Whether current viewer can freeze or ban accounts. */
+  accountModerator: Scalars['Boolean']['output']
   /** Whether current viewer can use Community Watch controls. */
   communityWatch: Scalars['Boolean']['output']
   /** Whether current viewer can access Fediverse beta controls. */
@@ -6625,6 +6643,8 @@ export type GQLResolversTypes = ResolversObject<{
   MergeTagsInput: GQLMergeTagsInput
   MigrationInput: GQLMigrationInput
   MigrationType: GQLMigrationType
+  ModerateUserAction: GQLModerateUserAction
+  ModerateUserInput: GQLModerateUserInput
   ModerationAutomationRole: GQLModerationAutomationRole
   ModerationCase: ResolverTypeWrapper<GQLModerationCase>
   ModerationCaseConnection: ResolverTypeWrapper<GQLModerationCaseConnection>
@@ -7456,6 +7476,7 @@ export type GQLResolversParentTypes = ResolversObject<{
   }
   MergeTagsInput: GQLMergeTagsInput
   MigrationInput: GQLMigrationInput
+  ModerateUserInput: GQLModerateUserInput
   ModerationCase: GQLModerationCase
   ModerationCaseConnection: GQLModerationCaseConnection
   ModerationCaseEdge: GQLModerationCaseEdge
@@ -10949,6 +10970,12 @@ export type GQLMutationResolvers<
     ContextType,
     RequireFields<GQLMutationMigrationArgs, 'input'>
   >
+  moderateUser?: Resolver<
+    GQLResolversTypes['User'],
+    ParentType,
+    ContextType,
+    RequireFields<GQLMutationModerateUserArgs, 'input'>
+  >
   payTo?: Resolver<
     GQLResolversTypes['PayToResult'],
     ParentType,
@@ -13440,6 +13467,11 @@ export type GQLUserFeaturesResolvers<
   ContextType = Context,
   ParentType extends GQLResolversParentTypes['UserFeatures'] = GQLResolversParentTypes['UserFeatures']
 > = ResolversObject<{
+  accountModerator?: Resolver<
+    GQLResolversTypes['Boolean'],
+    ParentType,
+    ContextType
+  >
   communityWatch?: Resolver<
     GQLResolversTypes['Boolean'],
     ParentType,
