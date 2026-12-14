@@ -282,6 +282,11 @@ type Mutation {
   """update tags for showing on profile page"""
   putFeaturedTags(input: FeaturedTagsInput!): [Tag!]
 
+  """
+  Freeze or ban a regular account, requires the accountModerator feature flag.
+  """
+  moderateUser(input: ModerateUserInput!): User!
+
   """Update state of a user, used in OSS."""
   updateUserState(input: UpdateUserStateInput!): [User!]
 
@@ -3303,6 +3308,7 @@ enum UserFeatureFlagType {
   readSpamStatus
   communityWatch
   fediverseBeta
+  accountModerator
 }
 
 enum FederationAuthorSettingState {
@@ -3816,6 +3822,9 @@ type UserFeatures {
 
   """Whether current viewer can use Community Watch controls."""
   communityWatch: Boolean!
+
+  """Whether current viewer can freeze or ban accounts."""
+  accountModerator: Boolean!
 }
 
 type Appreciation {
@@ -4163,6 +4172,19 @@ input UpdateUserStateInput {
   state: UserState!
   banDays: Int
   password: String
+}
+
+enum ModerateUserAction {
+  freeze
+  ban
+}
+
+input ModerateUserInput {
+  id: ID!
+  action: ModerateUserAction!
+
+  """Required when action is ban."""
+  banDays: Int
 }
 
 input ArchiveUsersInput {

@@ -2,12 +2,15 @@ import type { GQLMutationResolvers, User } from '#definitions/index.js'
 
 import { USER_STATE } from '#common/enums/index.js'
 import { ActionFailedError, UserInputError } from '#common/errors.js'
+import { getLogger } from '#common/logger.js'
 import { fromGlobalId } from '#common/utils/index.js'
 
 import {
   invalidateRecommendationCaches,
   invalidateUserContentCaches,
 } from './utils.js'
+
+const logger = getLogger('mutation-update-user-state')
 
 const resolver: GQLMutationResolvers['updateUserState'] = async (
   _,
@@ -16,6 +19,7 @@ const resolver: GQLMutationResolvers['updateUserState'] = async (
     viewer,
     dataSources: {
       userService,
+      systemService,
       articleService,
       notificationService,
       atomService,
@@ -101,6 +105,15 @@ const resolver: GQLMutationResolvers['updateUserState'] = async (
       })) as User
     } else if (state !== user.state && user.state === USER_STATE.banned) {
       updatedUser = await userService.unbanUser(user.id, state)
+      // close the case opened by a moderator ban, no-op for other bans
+      try {
+        await systemService.resolveAccountRestrictionCase({
+          userId: user.id,
+          actorId: viewer.id,
+        })
+      } catch (error) {
+        logger.error(error)
+      }
     } else if (state !== user.state && user.state === USER_STATE.frozen) {
       // unfreeze resolves the open account-restriction case (appeal accepted)
       updatedUser = (await userService.unfreezeUser(user.id, state, undefined, {
