@@ -9,22 +9,20 @@ describe('user public-safe features resolver', () => {
       findFeatureFlags: jest.fn(async () => [
         { type: USER_FEATURE_FLAG_TYPE.fediverseBeta },
         { type: USER_FEATURE_FLAG_TYPE.communityWatch },
+        { type: USER_FEATURE_FLAG_TYPE.accountModerator },
         { type: USER_FEATURE_FLAG_TYPE.bypassSpamDetection },
       ]),
     }
 
-    const result = await features(
-      { id: '1' } as any,
-      {},
-      {
-        viewer: { id: '1' },
-        dataSources: { userService },
-      } as any
-    )
+    const result = await features({ id: '1' } as any, {}, {
+      viewer: { id: '1' },
+      dataSources: { userService },
+    } as any)
 
     expect(result).toEqual({
       fediverseBeta: true,
       communityWatch: true,
+      accountModerator: true,
     })
   })
 
@@ -33,18 +31,15 @@ describe('user public-safe features resolver', () => {
       findFeatureFlags: jest.fn(),
     }
 
-    const result = await features(
-      { id: '2' } as any,
-      {},
-      {
-        viewer: { id: '1' },
-        dataSources: { userService },
-      } as any
-    )
+    const result = await features({ id: '2' } as any, {}, {
+      viewer: { id: '1' },
+      dataSources: { userService },
+    } as any)
 
     expect(result).toEqual({
       fediverseBeta: false,
       communityWatch: false,
+      accountModerator: false,
     })
     expect(userService.findFeatureFlags).not.toHaveBeenCalled()
   })
@@ -54,18 +49,15 @@ describe('user public-safe features resolver', () => {
       findFeatureFlags: jest.fn(),
     }
 
-    const result = await features(
-      { id: '1' } as any,
-      {},
-      {
-        viewer: {},
-        dataSources: { userService },
-      } as any
-    )
+    const result = await features({ id: '1' } as any, {}, {
+      viewer: {},
+      dataSources: { userService },
+    } as any)
 
     expect(result).toEqual({
       fediverseBeta: false,
       communityWatch: false,
+      accountModerator: false,
     })
     expect(userService.findFeatureFlags).not.toHaveBeenCalled()
   })

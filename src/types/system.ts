@@ -832,6 +832,7 @@ export default /* GraphQL */ `
     readSpamStatus
     communityWatch
     fediverseBeta
+    accountModerator
   }
 
   enum FederationAuthorSettingState {

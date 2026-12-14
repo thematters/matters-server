@@ -5,6 +5,7 @@ import { USER_FEATURE_FLAG_TYPE } from '#common/enums/index.js'
 const defaultFeatures = {
   fediverseBeta: false,
   communityWatch: false,
+  accountModerator: false,
 }
 
 const resolver = async (
@@ -22,6 +23,7 @@ const resolver = async (
   return {
     fediverseBeta: true,
     communityWatch: types.includes(USER_FEATURE_FLAG_TYPE.communityWatch),
+    accountModerator: types.includes(USER_FEATURE_FLAG_TYPE.accountModerator),
   }
 }
 

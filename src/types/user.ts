@@ -104,6 +104,9 @@ export default /* GraphQL */ `
     "update tags for showing on profile page"
     putFeaturedTags(input: FeaturedTagsInput!): [Tag!] @complexity(value: 10, multipliers: ["input.ids"])
 
+    "Freeze or ban a regular account, requires the accountModerator feature flag."
+    moderateUser(input: ModerateUserInput!): User! @auth(mode: "${AUTH_MODE.oauth}", group: "${SCOPE_GROUP.level3}") @purgeCache(type: "${NODE_TYPES.User}")
+
     ##############
     #     OSS    #
     ##############
@@ -467,6 +470,9 @@ export default /* GraphQL */ `
 
     "Whether current viewer can use Community Watch controls."
     communityWatch: Boolean!
+
+    "Whether current viewer can freeze or ban accounts."
+    accountModerator: Boolean!
   }
 
   type Appreciation {
@@ -826,6 +832,18 @@ export default /* GraphQL */ `
     state: UserState!
     banDays: Int @constraint(exclusiveMin: 0)
     password: String
+  }
+
+  enum ModerateUserAction {
+    freeze
+    ban
+  }
+
+  input ModerateUserInput {
+    id: ID!
+    action: ModerateUserAction!
+    "Required when action is ban."
+    banDays: Int @constraint(min: 1, max: 36500)
   }
 
   input ArchiveUsersInput {

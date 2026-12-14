@@ -12,6 +12,7 @@ import emailLogin from './emailLogin.js'
 import freezeSpamRing from './freezeSpamRing.js'
 import generateSigningMessage from './generateSigningMessage.js'
 import migration from './migration.js'
+import moderateUser from './moderateUser.js'
 import payout from './payout.js'
 import payTo from './payTo.js'
 import putFeaturedTags from './putFeaturedTags.js'
@@ -79,6 +80,7 @@ export default {
     dismissSpamRing,
     upsertSpamRingCandidates,
     updateUserState,
+    moderateUser,
     updateUserRole,
     updateUserExtra,
     setEmail,
