@@ -2,6 +2,7 @@ import type { Connections, User, Notice } from '#definitions/index.js'
 import type { Knex } from 'knex'
 
 import { NOTICE_TYPE, LANGUAGE } from '#common/enums/index.js'
+import { environment } from '#common/environment.js'
 import { AtomService } from '../atomService.js'
 import { DailySummaryEmailService } from '../dailySummaryEmailService.js'
 import { jest } from '@jest/globals'
@@ -197,7 +198,7 @@ describe('DailySummaryEmailService', () => {
       expect(mockMailService.send).toHaveBeenCalledTimes(1)
       expect(mockMailService.send).toHaveBeenCalledWith(
         expect.objectContaining({
-          from: 'Matters<ask@matters.town>',
+          from: environment.emailFromAsk,
           templateId: expect.any(String),
           personalizations: expect.arrayContaining([
             expect.objectContaining({

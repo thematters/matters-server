@@ -28,6 +28,7 @@ import {
   BLOCKCHAIN_SAFE_CONFIRMS,
   TRANSACTION_STATE,
   TRANSACTION_REMARK,
+  VERIFICATION_DOMAIN_WHITELIST,
   SUBSCRIPTION_ITEM_REMARK,
 } from '#common/enums/index.js'
 import { contract, environment } from '#common/environment.js'
@@ -2104,7 +2105,10 @@ const ignoreCaseMatch = (a: string, b: string) =>
 
 const isValidUri = (uri: string): boolean =>
   /^ipfs:\/\//.test(uri) ||
-  new RegExp(`^https://${process.env.MATTERS_SITE_DOMAIN}/a/[\\w-]+$`).test(uri)
+  // article links created on any of our domains stay valid after a domain switch
+  [process.env.MATTERS_SITE_DOMAIN, ...VERIFICATION_DOMAIN_WHITELIST].some(
+    (domain) => new RegExp(`^https://${domain}/a/[\\w-]+$`).test(uri)
+  )
 
 const extractCidOrShortHash = (
   uri: string

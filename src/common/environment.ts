@@ -180,6 +180,14 @@ export const environment = {
   googleClientId: process.env.MATTERS_GOOGLE_CLIENT_ID || '',
   googleClientSecret: process.env.MATTERS_GOOGLE_CLIENT_SECRET || '',
   googleRedirectUri: process.env.MATTERS_GOOGLE_REDIRECT_URI || '',
+  // Allowlisted redirect_uri values for matters-web Google login when the site
+  // is served on several domains (comma-separated), e.g.
+  // "https://matters.news/callback/google,https://matters.icu/callback/google".
+  // Falls back to googleRedirectUri when the client sends no redirectUri.
+  webGoogleRedirectUris: (process.env.MATTERS_WEB_GOOGLE_REDIRECT_URIS || '')
+    .split(',')
+    .map((uri) => uri.trim())
+    .filter(Boolean),
   // Allowlisted redirect_uri values for OSS Google SSO (comma-separated), e.g.
   // "https://oss.matters.icu/callback/google,https://oss.matters.town/callback/google".
   // Reuses the same Google OAuth client; the OSS callback URIs must also be

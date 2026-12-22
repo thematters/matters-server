@@ -349,7 +349,7 @@ export class DailySummaryEmailService {
 
     await this.mailService.send(
       {
-        from: 'Matters<ask@matters.town>',
+        from: environment.emailFromAsk as string,
         templateId,
         personalizations: [
           {

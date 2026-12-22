@@ -1246,6 +1246,76 @@ describe('socialLogin with Google (OSS SSO)', () => {
   })
 })
 
+describe('Google login with matters-web redirectUri', () => {
+  const SOCIAL_LOGIN = /* GraphQL */ `
+    mutation ($input: SocialLoginInput!) {
+      socialLogin(input: $input) {
+        auth
+        token
+      }
+    }
+  `
+  const ADD_SOCIAL_LOGIN = /* GraphQL */ `
+    mutation ($input: SocialLoginInput!) {
+      addSocialLogin(input: $input) {
+        id
+      }
+    }
+  `
+  const WEB_REDIRECT_URI = 'https://matters.news/callback/google'
+  const OSS_REDIRECT_URI = 'https://oss.matters.news/callback/google'
+
+  beforeAll(() => {
+    environment.webGoogleRedirectUris.push(WEB_REDIRECT_URI)
+    environment.ossGoogleRedirectUris.push(OSS_REDIRECT_URI)
+  })
+
+  afterAll(() => {
+    environment.webGoogleRedirectUris.pop()
+    environment.ossGoogleRedirectUris.pop()
+  })
+
+  test('creates a normal account, without the OSS admin restriction', async () => {
+    const server = await testClient({ connections })
+    const { data, errors } = await server.executeOperation({
+      query: SOCIAL_LOGIN,
+      variables: {
+        input: {
+          type: 'Google',
+          authorizationCode: 'e2etest-web-redirect',
+          nonce: 'e2etest-nonce',
+          redirectUri: WEB_REDIRECT_URI,
+        },
+      },
+    })
+    expect(errors).toBeUndefined()
+    expect(data?.socialLogin.auth).toBe(true)
+  })
+
+  test.each([OSS_REDIRECT_URI, 'https://attacker.example/callback/google'])(
+    'rejects binding with non matters-web redirectUri %s',
+    async (redirectUri) => {
+      const user = await userService.create({})
+      const server = await testClient({
+        context: { viewer: user },
+        connections,
+      })
+      const { errors } = await server.executeOperation({
+        query: ADD_SOCIAL_LOGIN,
+        variables: {
+          input: {
+            type: 'Google',
+            authorizationCode: 'e2etest-web-bind',
+            nonce: 'e2etest-nonce',
+            redirectUri,
+          },
+        },
+      })
+      expect(errors?.[0]?.message).toContain('redirectUri')
+    }
+  )
+})
+
 describe('add social accounts', () => {
   const ADD_SOCIAL_LOGIN = /* GraphQL */ `
     mutation ($input: SocialLoginInput!) {

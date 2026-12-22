@@ -1176,7 +1176,7 @@ export default /* GraphQL */ `
     "used in register"
     language: UserLanguage
     referralCode: String
-    "Google OIDC redirect_uri for OSS SSO. When set, must be allowlisted; login is restricted to existing admin accounts and no new account is created."
+    "Google OIDC redirect_uri used in the authorization request. When set, must be allowlisted. With an OSS callback, login is restricted to existing admin accounts and no new account is created."
     redirectUri: String
   }
 
