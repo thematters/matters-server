@@ -10,6 +10,12 @@ import { ForbiddenError, UserInputError } from '#common/errors.js'
 import { checkIfE2ETest, throwOrReturnUserInfo } from '#common/utils/e2e.js'
 import { setCookie, getViewerFromUser } from '#common/utils/index.js'
 
+const assertWebGoogleRedirectUri = (redirectUri: string) => {
+  if (!environment.webGoogleRedirectUris.includes(redirectUri)) {
+    throw new UserInputError('redirectUri is not allowed')
+  }
+}
+
 export const socialLogin: GQLMutationResolvers['socialLogin'] = async (
   _,
   {
@@ -118,16 +124,14 @@ export const socialLogin: GQLMutationResolvers['socialLogin'] = async (
     if (nonce === undefined || authorizationCode === undefined) {
       throw new UserInputError('nonce and authorizationCode is required')
     }
-    // OSS SSO: when a redirectUri is supplied it must be allowlisted. This both
-    // (a) lets the token exchange use the OSS callback — Google requires the
-    // token-exchange redirect_uri to match the authorization request — and
-    // (b) flags this as an OSS admin login (existing admins only, no creation).
-    const isOSSLogin = !!redirectUri
-    if (
-      isOSSLogin &&
-      !environment.ossGoogleRedirectUris.includes(redirectUri)
-    ) {
-      throw new UserInputError('redirectUri is not allowed')
+    // When a redirectUri is supplied it must be allowlisted: Google requires the
+    // token-exchange redirect_uri to match the authorization request.
+    // An OSS callback flags an OSS admin login (existing admins only, no
+    // creation) and takes precedence; a matters-web callback is a normal login.
+    const isOSSLogin =
+      !!redirectUri && environment.ossGoogleRedirectUris.includes(redirectUri)
+    if (redirectUri && !isOSSLogin) {
+      assertWebGoogleRedirectUri(redirectUri)
     }
     let userInfo: {
       id: string
@@ -140,7 +144,7 @@ export const socialLogin: GQLMutationResolvers['socialLogin'] = async (
       userInfo = await userService.fetchGoogleUserInfo(
         authorizationCode,
         nonce,
-        isOSSLogin ? redirectUri : undefined
+        redirectUri
       )
     }
     if (isOSSLogin) {
@@ -191,6 +195,7 @@ export const addSocialLogin: GQLMutationResolvers['addSocialLogin'] = async (
       oauth1Credential,
       nonce,
       referralCode,
+      redirectUri,
     },
   },
   { dataSources: { userService }, viewer }
@@ -278,6 +283,9 @@ export const addSocialLogin: GQLMutationResolvers['addSocialLogin'] = async (
     if (nonce === undefined || authorizationCode === undefined) {
       throw new UserInputError('nonce and authorizationCode is required')
     }
+    if (redirectUri) {
+      assertWebGoogleRedirectUri(redirectUri)
+    }
     let userInfo: {
       id: string
       email: string
@@ -286,7 +294,11 @@ export const addSocialLogin: GQLMutationResolvers['addSocialLogin'] = async (
     if (isE2ETest) {
       userInfo = throwOrReturnUserInfo(authorizationCode, type) as any
     } else {
-      userInfo = await userService.fetchGoogleUserInfo(authorizationCode, nonce)
+      userInfo = await userService.fetchGoogleUserInfo(
+        authorizationCode,
+        nonce,
+        redirectUri
+      )
     }
     await userService.createSocialAccount({
       userId: viewer.id,

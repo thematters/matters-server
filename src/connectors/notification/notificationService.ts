@@ -26,7 +26,7 @@ import {
   BUNDLED_NOTICE_TYPE,
   OFFICIAL_NOTICE_EXTEND_TYPE,
 } from '#common/enums/index.js'
-import { isTest } from '#common/environment.js'
+import { environment, isTest } from '#common/environment.js'
 import { getLogger } from '#common/logger.js'
 import * as Sentry from '@sentry/node'
 import _ from 'lodash'
@@ -1028,7 +1028,7 @@ export class NotificationService {
         }
       }
       case OFFICIAL_NOTICE_EXTEND_TYPE.badge_grand_slam_awarded: {
-        const domain = process.env.MATTERS_DOMAIN ?? 'matters.town'
+        const domain = environment.siteDomain
         return {
           type: NOTICE_TYPE.official_announcement,
           recipientIds: [params.recipientId],

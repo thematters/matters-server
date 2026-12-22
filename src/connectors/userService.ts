@@ -2901,9 +2901,8 @@ export class UserService extends BaseService<User> {
       code: authorizationCode,
       client_id: environment.googleClientId,
       client_secret: environment.googleClientSecret,
-      // For OSS SSO the redirect_uri must match the one used in the authorization
-      // request; callers pass an allowlisted OSS callback. Falls back to the
-      // default (matters-web) redirect_uri otherwise.
+      // Must match the redirect_uri used in the authorization request; callers
+      // pass an allowlisted callback. Falls back to the default one otherwise.
       redirect_uri: redirectUri || environment.googleRedirectUri,
       grant_type: 'authorization_code',
     }
