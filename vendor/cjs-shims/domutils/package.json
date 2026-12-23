@@ -1,0 +1,8 @@
+{
+  "name": "domutils",
+  "version": "4.1.2",
+  "description": "CJS shim of domutils@4.1.2 for Jest / require() consumers",
+  "license": "BSD-2-Clause",
+  "main": "index.js",
+  "types": "dist/index.d.ts"
+}

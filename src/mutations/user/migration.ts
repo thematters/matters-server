@@ -57,7 +57,7 @@ const resolver: GQLMutationResolvers['migration'] = async (
       }
 
       const content = buffer.toString('utf8')
-      const $ = cheerio.load(content || '', { decodeEntities: false })
+      const $ = cheerio.load(content || '')
 
       // cleanup unnecessary attributes and elements
       $('*').removeAttr('id').removeAttr('name').removeAttr('style')

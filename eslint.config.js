@@ -25,6 +25,7 @@ export default [
       'src/definitions/schema.d.ts',
       'build/*',
       'node_modules/*',
+      'vendor/*',
       'db/migrations/*',
       '**/__test__/*',
     ],

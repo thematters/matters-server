@@ -1,0 +1,8 @@
+{
+  "name": "htmlparser2",
+  "version": "12.0.0",
+  "description": "CJS shim of htmlparser2@12.0.0 for Jest / require() consumers",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "dist/index.d.ts"
+}

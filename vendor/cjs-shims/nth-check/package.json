@@ -1,0 +1,7 @@
+{
+  "name": "nth-check",
+  "version": "3.0.1",
+  "description": "CJS shim of nth-check@3.0.1 for Jest / require() consumers",
+  "license": "BSD-2-Clause",
+  "main": "index.js"
+}

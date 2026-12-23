@@ -1,0 +1,7 @@
+{
+  "name": "boolbase",
+  "version": "2.0.0",
+  "description": "CJS shim of boolbase@2.0.0 for Jest / require() consumers",
+  "license": "ISC",
+  "main": "index.js"
+}

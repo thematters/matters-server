@@ -1,0 +1,7 @@
+{
+  "name": "css-what",
+  "version": "8.1.0",
+  "description": "CJS shim of css-what@8.1.0 for Jest / require() consumers",
+  "license": "BSD-2-Clause",
+  "main": "index.js"
+}

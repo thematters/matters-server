@@ -1,0 +1,30 @@
+{
+  "name": "cheerio-select",
+  "version": "2.1.1",
+  "description": "CSS Select for cheerio (vendored build of cheeriojs/cheerio-select@1e63995 with domutils@4 / css-select@7 until upstream publishes a release)",
+  "license": "BSD-2-Clause",
+  "author": "Felix Boehm <me@feedic.com>",
+  "funding": "https://github.com/sponsors/fb55",
+  "sideEffects": false,
+  "main": "lib/index.js",
+  "module": "lib/esm/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    "import": "./lib/esm/index.js",
+    "require": "./lib/index.js"
+  },
+  "files": [
+    "lib/**/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/cheeriojs/cheerio-select.git"
+  },
+  "dependencies": {
+    "boolbase": "^2.0.0",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domhandler": "^6.0.1",
+    "domutils": "^4.1.2"
+  }
+}

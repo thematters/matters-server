@@ -38,7 +38,7 @@ export class Medium {
    *
    */
   convertRawHTML = async (html: string) => {
-    const $ = cheerio.load(html || '', { decodeEntities: false })
+    const $ = cheerio.load(html || '')
     const title = this.getTitle($)
     const { content, assets } = await this.getContent($)
     return { title, content, assets }
@@ -152,7 +152,7 @@ export class Medium {
    * Replace `\n` due to Medium does not change it to HTML tag.
    *
    */
-  processBreakInText = (dom: cheerio.Cheerio<cheerio.Element>) => {
+  processBreakInText = (dom: cheerio.Cheerio<any>) => {
     dom.find('br').replaceWith('<br class="smart">')
     return (dom.html() || '').replace(/\n/g, '<br class="smart">')
   }

@@ -44,7 +44,7 @@ export const extractAssetDataFromHtml = (
   html: string,
   type?: 'image' | 'audio'
 ) => {
-  const $ = cheerio.load(html || '', { decodeEntities: false })
+  const $ = cheerio.load(html || '')
 
   let selector = 'figure.image img, figure.audio source'
 
