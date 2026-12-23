@@ -77,7 +77,7 @@
     "body-parser": "^1.20.9",
     "bodybuilder": "^2.5.0",
     "bull": "^4.10.4",
-    "cheerio": "^1.0.0-rc.12",
+    "cheerio": "^1.2.0",
     "cids": "^1.1.9",
     "cookie": "^1.0.2",
     "cors": "^2.8.5",
