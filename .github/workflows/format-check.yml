@@ -37,7 +37,7 @@ jobs:
           files=$(git diff --name-only --diff-filter=ACMR \
             "origin/${{ github.base_ref }}...HEAD" \
             | grep -E '\.(js|jsx|ts|tsx|json)$' \
-            | grep -vE '^(build|coverage|node_modules|vendor)/' || true)
+            | grep -vE '^(build|coverage|node_modules)/' || true)
           if [ -z "$files" ]; then
             echo "No prettier-managed files changed; skipping."
             exit 0

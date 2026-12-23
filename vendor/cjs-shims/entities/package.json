@@ -1,8 +1,0 @@
-{
-  "name": "entities",
-  "version": "9.0.0",
-  "description": "CJS shim of entities@9.0.0 for Jest / require() consumers",
-  "license": "BSD-2-Clause",
-  "main": "index.js",
-  "types": "dist/index.d.ts"
-}

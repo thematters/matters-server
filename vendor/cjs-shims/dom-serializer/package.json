@@ -1,8 +1,0 @@
-{
-  "name": "dom-serializer",
-  "version": "3.2.0",
-  "description": "CJS shim of dom-serializer@3.2.0 for Jest / require() consumers",
-  "license": "MIT",
-  "main": "index.js",
-  "types": "dist/index.d.ts"
-}

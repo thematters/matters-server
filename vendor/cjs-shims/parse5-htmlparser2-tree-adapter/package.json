@@ -1,8 +1,0 @@
-{
-  "name": "parse5-htmlparser2-tree-adapter",
-  "version": "8.0.2",
-  "description": "CJS shim of parse5-htmlparser2-tree-adapter@8.0.2 for Jest / require() consumers",
-  "license": "MIT",
-  "main": "index.js",
-  "types": "types.d.ts"
-}

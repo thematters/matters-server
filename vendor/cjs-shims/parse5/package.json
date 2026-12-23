@@ -1,8 +1,0 @@
-{
-  "name": "parse5",
-  "version": "8.1.1",
-  "description": "CJS shim of parse5@8.1.1 for Jest / require() consumers",
-  "license": "MIT",
-  "main": "index.js",
-  "types": "dist/index.d.ts"
-}
