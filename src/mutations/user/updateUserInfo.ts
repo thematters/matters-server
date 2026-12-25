@@ -4,6 +4,7 @@ import {
   ASSET_TYPE,
   AUDIT_LOG_ACTION,
   AUDIT_LOG_STATUS,
+  AUTH_MODE,
 } from '#common/enums/index.js'
 import {
   AssetNotFoundError,
@@ -150,6 +151,13 @@ const resolver: GQLMutationResolvers['updateUserInfo'] = async (
 
   // check payment password
   if (input.paymentPassword) {
+    // Payment password is a credential: first-party sessions only.
+    if (viewer.authMode === AUTH_MODE.oauth) {
+      throw new AuthenticationError(
+        'OAuth token is not allowed to set payment password'
+      )
+    }
+
     if (viewer.paymentPasswordHash) {
       throw new UserInputError(
         'Payment password alraedy exists. To reset it, use `resetPassword` mutation.'
