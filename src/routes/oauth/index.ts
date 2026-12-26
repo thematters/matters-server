@@ -9,13 +9,11 @@ import { getViewerFromReq } from '#common/utils/getViewer.js'
 import { OAuthService } from '#connectors/index.js'
 import bodyParser from 'body-parser'
 import { Request, RequestHandler, Response, Router } from 'express'
-import passport from 'passport'
 import querystring from 'querystring'
 
 import { connections } from '../../connections.js'
 
 import OAuthServer from './express-oauth-server.js'
-import initPassportStrategies from './strategies.js'
 
 const logger = getLogger('route-oauth')
 
@@ -57,16 +55,15 @@ const oAuthServer = new OAuthServer({
 /**
  * Routes
  */
-oAuthRouter.use(passport.initialize())
 oAuthRouter.use(bodyParser.json() as RequestHandler)
 oAuthRouter.use(bodyParser.urlencoded({ extended: false }) as RequestHandler)
 oAuthRouter.use(async (req, res, next) => {
   try {
     const viewer = await getViewerFromReq({ req, res }, connections)
-    req.app.locals.viewer = viewer
+    res.locals.viewer = viewer
   } catch (error) {
     // FIXME: current code is to avoid request hanging up
-    req.app.locals.viewer = {}
+    res.locals.viewer = {}
     logger.error(error)
   }
   next()
@@ -85,7 +82,7 @@ oAuthRouter.use('/authorize', async (req, res, next) => {
   })}`
   let redirectUrl = ''
 
-  if (req.app.locals.viewer.id) {
+  if (res.locals.viewer.id) {
     if (req.method === 'POST') {
       return next()
     } else {
@@ -99,48 +96,5 @@ oAuthRouter.use('/authorize', async (req, res, next) => {
 })
 oAuthRouter.post('/authorize', oAuthServer.authorize())
 oAuthRouter.use('/access_token', oAuthServer.token())
-
-/**
- * Routes:Receiver
- */
-initPassportStrategies()
-
-oAuthRouter.use('/:provider', (req, res, next) => {
-  const fullUrl = req.protocol + '://' + req.get('host') + req.originalUrl
-  const qs = querystring.stringify({
-    target: fullUrl,
-  })
-  const loginUrl = `https://${environment.oauthSiteDomain}/login?${qs}`
-  let redirectUrl = ''
-
-  if (!req.app.locals.viewer.id) {
-    redirectUrl = loginUrl
-    return res.redirect(redirectUrl)
-  }
-
-  next()
-})
-oAuthRouter.get('/:provider', (req, res, next) => {
-  passport.authenticate(req.params.provider)(req, res, next)
-})
-oAuthRouter.get('/:provider/callback', (req, res, next) => {
-  const provider = req.params.provider
-
-  passport.authenticate(provider, (err: any, user: any, info: any) => {
-    if (err) {
-      return next(err)
-    }
-
-    const qs = querystring.stringify(info)
-    const successRedirect = `https://${environment.siteDomain}/oauth/${provider}/success`
-    const failureRedirect = `https://${environment.siteDomain}/oauth/${provider}/failure?${qs}`
-
-    if (!user) {
-      return res.redirect(failureRedirect)
-    }
-
-    res.redirect(successRedirect)
-  })(req, res, next)
-})
 
 export const oauth = oAuthRouter

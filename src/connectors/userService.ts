@@ -3,7 +3,6 @@ import type {
   Article,
   ItemData,
   UserOAuthLikeCoin,
-  UserOAuthLikeCoinAccountType,
   UserNotifySetting,
   User,
   ActionUser,
@@ -117,7 +116,6 @@ import { BaseService } from './baseService.js'
 import { Cache } from './cache/index.js'
 import { LikeCoin } from './likecoin/index.js'
 import { NotificationService } from './notification/notificationService.js'
-import { OAuthService } from './oauthService.js'
 import { SearchService } from './searchService.js'
 import { SystemService } from './systemService.js'
 
@@ -1645,87 +1643,6 @@ export class UserService extends BaseService<User> {
       .from('user_oauth_likecoin')
       .where({ likerId: userLikerId })
       .first()
-  }
-
-  public saveLiker = async ({
-    userId,
-    likerId,
-    accountType,
-    accessToken,
-    refreshToken,
-    expires,
-    scope,
-  }: {
-    userId: string
-    likerId: string
-    accountType: UserOAuthLikeCoinAccountType
-    accessToken: string
-    refreshToken?: string
-    expires?: Date
-    scope?: string[]
-  }) => {
-    let user = await this.models.userIdLoader.load(userId)
-
-    await this.knex
-      .select()
-      .from('user_oauth_likecoin')
-      .where({ likerId: user.likerId })
-      .del()
-
-    user = await this.baseUpdate(userId, {
-      likerId,
-    })
-
-    await this.baseUpdateOrCreate<UserOAuthLikeCoin>({
-      where: { likerId },
-      data: {
-        likerId,
-        accountType,
-        accessToken,
-        refreshToken,
-        expires,
-        scope,
-      },
-      table: 'user_oauth_likecoin',
-    })
-
-    return user
-  }
-
-  // Transfer a platform temp LikerID's LIKE and binding to target LikerID
-  public transferLikerId = async ({
-    fromLiker,
-    toLiker,
-  }: {
-    fromLiker: UserOAuthLikeCoin
-    toLiker: Pick<UserOAuthLikeCoin, 'likerId' | 'accessToken'>
-  }) =>
-    this.likecoin.edit({
-      action: 'transfer',
-      payload: {
-        fromUserToken: fromLiker.accessToken,
-        toUserToken: toLiker.accessToken,
-      },
-    })
-
-  // Update the platform ID <-> LikerID binding
-  public bindLikerId = async ({
-    userId,
-    userToken,
-  }: {
-    userId: string
-    userToken: string
-  }) => {
-    const oAuthService = new OAuthService(this.connections)
-    const tokens = await oAuthService.generateTokenForLikeCoin({ userId })
-
-    return this.likecoin.edit({
-      action: 'bind',
-      payload: {
-        platformToken: tokens.accessToken,
-        userToken,
-      },
-    })
   }
 
   /*********************************
