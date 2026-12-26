@@ -72,7 +72,6 @@ const ENDPOINTS = {
   acccessToken: '/oauth/access_token',
   check: '/users/new/check',
   register: '/users/new/matters',
-  edit: '/users/edit/matters',
   total: '/like/info/like/amount',
   like: '/like/likebutton',
   rate: '/misc/price',
@@ -230,37 +229,6 @@ export class LikeCoin {
     }
 
     return data.access_token
-  }
-
-  /**
-   * Claim, Transfer or Bind
-   */
-  public edit = async ({
-    action,
-    payload,
-    ip,
-  }: {
-    action: 'claim' | 'transfer' | 'bind'
-    payload: { [key: string]: any }
-    ip?: string
-  }) => {
-    const res = await this.request({
-      endpoint: ENDPOINTS.edit,
-      withClientCredential: true,
-      method: 'POST',
-      data: {
-        action,
-        payload,
-      },
-      ip,
-    })
-    const data = _.get(res, 'data')
-
-    if (!data) {
-      throw res
-    }
-
-    return
   }
 
   /**

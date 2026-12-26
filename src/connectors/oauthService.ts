@@ -15,7 +15,6 @@ import type {
 import {
   NODE_TYPES,
   OAUTH_ACCESS_TOKEN_EXPIRES_IN_MS,
-  OAUTH_REFRESH_TOKEN_EXPIRES_IN_MS,
 } from '#common/enums/index.js'
 import { environment } from '#common/environment.js'
 import { getLogger } from '#common/logger.js'
@@ -39,9 +38,6 @@ export class OAuthService extends BaseService<OAuthClientDB> {
    *********************************/
   public findClient = async ({ clientId }: { clientId: string }) =>
     this.knex('oauth_client').select().where({ clientId }).first()
-
-  public findClientByName = async ({ name }: { name: string }) =>
-    this.knex('oauth_client').select().where({ name }).first()
 
   public updateOrCreateClient = async (params: {
     clientId: string
@@ -365,53 +361,4 @@ export class OAuthService extends BaseService<OAuthClientDB> {
   ) =>
     // TODO: Maybe we don't have to implement this?
     true
-
-  /*********************************
-   *                               *
-   *           LikeCoin            *
-   *                               *
-   *********************************/
-  public generateTokenForLikeCoin = async ({ userId }: { userId: string }) => {
-    const user = await this.models.userIdLoader.load(userId)
-    const name = environment.likecoinOAuthClientName
-    const client = await this.findClientByName({ name })
-    const oauthClient = this.toOAuthClient(client)
-
-    if (!client || !oauthClient) {
-      throw new Error(`client of "${name}" does not exists`)
-    }
-
-    // generate access token
-    const accessToken = await this.generateAccessToken(
-      oauthClient,
-      user,
-      client.scope
-    )
-
-    // generate refresh token
-    const refreshToken = await this.generateRefreshToken(
-      oauthClient,
-      user,
-      client.scope
-    )
-
-    // save token
-    return this.saveToken(
-      {
-        accessToken,
-        accessTokenExpiresAt: new Date(
-          Date.now() + OAUTH_ACCESS_TOKEN_EXPIRES_IN_MS
-        ),
-        refreshToken,
-        refreshTokenExpiresAt: new Date(
-          Date.now() + OAUTH_REFRESH_TOKEN_EXPIRES_IN_MS
-        ),
-        scope: client.scope,
-        client,
-        user,
-      },
-      client,
-      user
-    )
-  }
 }
